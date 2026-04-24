@@ -7,8 +7,11 @@ import { Resume } from '../../domain/models/Resume';
 export const addCandidate = async (candidateData: any) => {
     try {
         validateCandidateData(candidateData); // Validar los datos del candidato
-    } catch (error: any) {
-        throw new Error(error);
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            throw error;
+        }
+        throw new Error(String(error));
     }
 
     const candidate = new Candidate(candidateData); // Crear una instancia del modelo Candidate

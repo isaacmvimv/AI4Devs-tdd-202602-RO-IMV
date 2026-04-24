@@ -61,17 +61,41 @@ const AddCandidateForm = () => {
                 } : null
             };
 
-            // Format date fields to YYYY-MM-DD before sending to the endpoint
-            candidateData.educations = candidateData.educations.map(education => ({
-                ...education,
-                startDate: education.startDate ? education.startDate.toISOString().slice(0, 10) : '',
-                endDate: education.endDate ? education.endDate.toISOString().slice(0, 10) : ''
-            }));
-            candidateData.workExperiences = candidateData.workExperiences.map(experience => ({
-                ...experience,
-                startDate: experience.startDate ? experience.startDate.toISOString().slice(0, 10) : '',
-                endDate: experience.endDate ? experience.endDate.toISOString().slice(0, 10) : ''
-            }));
+            const toYmd = (value) => {
+                if (!value) return '';
+                if (value instanceof Date) return value.toISOString().slice(0, 10);
+                if (typeof value === 'string') return value.slice(0, 10);
+                return '';
+            };
+
+            const isEducationEmpty = (e) =>
+                !(e.institution || '').trim() &&
+                !(e.title || '').trim() &&
+                !e.startDate &&
+                !e.endDate;
+
+            const isExperienceEmpty = (x) =>
+                !(x.company || '').trim() &&
+                !(x.position || '').trim() &&
+                !(x.description || '').trim() &&
+                !x.startDate &&
+                !x.endDate;
+
+            candidateData.educations = candidateData.educations
+                .filter((e) => !isEducationEmpty(e))
+                .map((education) => ({
+                    ...education,
+                    startDate: toYmd(education.startDate),
+                    endDate: toYmd(education.endDate)
+                }));
+
+            candidateData.workExperiences = candidateData.workExperiences
+                .filter((x) => !isExperienceEmpty(x))
+                .map((experience) => ({
+                    ...experience,
+                    startDate: toYmd(experience.startDate),
+                    endDate: toYmd(experience.endDate)
+                }));
 
             const res = await fetch('http://localhost:3010/candidates', {
                 method: 'POST',
